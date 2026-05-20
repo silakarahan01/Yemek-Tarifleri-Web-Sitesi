@@ -83,6 +83,8 @@ export type RecipeCategory =
   | 'dinner'
   | 'dessert'
   | 'snack'
+  | 'soup'
+  | 'salad'
   | 'beverage'
   | 'vegetarian'
   | 'vegan'

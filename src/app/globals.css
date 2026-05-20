@@ -1,137 +1,344 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 @import "tailwindcss";
 
-:root {
-  --orange: #F97316;
-  --orange-dark: #EA580C;
-  --orange-light: #FED7AA;
-  --red: #EF4444;
-  --red-dark: #DC2626;
-  --yellow: #FBBF24;
-  --yellow-dark: #D97706;
-  --text: #1F2937;
-  --text-muted: #6B7280;
+/* =========================================================================
+   Anadolu Editoryal — design tokens
+   ========================================================================= */
+
+@theme {
+  /* Renkler (Tailwind utility'lerinde bg-paper, text-ink, vb. kullanılabilir) */
+  --color-paper: #F4ECD8;
+  --color-paper-deep: #E8DCC0;
+  --color-paper-soft: #FAF4E2;
+  --color-ink: #1B1410;
+  --color-ink-soft: #3D2E22;
+  --color-ink-muted: #6E5A48;
+  --color-ember: #C25011;
+  --color-ember-deep: #8B3608;
+  --color-olive: #5C6B43;
+  --color-copper: #8B4A18;
+  --color-rule: #C9B894;
+
+  /* Fontlar (next/font değişkenleri layout.tsx'te enjekte edilir) */
+  --font-sans: var(--font-body), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-display), "Hoefler Text", Georgia, serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
+
+/* =========================================================================
+   Base
+   ========================================================================= */
 
 @layer base {
   html {
-    @apply scroll-smooth;
-    color-scheme: light !important;
+    color-scheme: light;
+    scroll-behavior: smooth;
+    background-color: var(--color-paper);
   }
 
   body {
-    font-family: 'Inter', sans-serif;
-    background-color: #FFFFFF !important;
-    color: #1F2937 !important;
-    @apply antialiased;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "ss02", "kern", "liga", "calt";
+    font-optical-sizing: auto;
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  a  { @apply transition-colors duration-200; }
-  button { @apply transition-all duration-200; }
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-paper);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 3px;
+    transition: color 200ms ease, text-decoration-color 200ms ease;
+  }
+
+  a:hover {
+    text-decoration-color: var(--color-ember);
+  }
+
+  button {
+    font-family: inherit;
+  }
 }
 
+/* =========================================================================
+   Editorial utilities
+   ========================================================================= */
+
 @layer components {
-  .container {
-    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  .container-edit {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) { .container-edit { padding-inline: 2.5rem; } }
+  @media (min-width: 1280px) { .container-edit { padding-inline: 4rem; } }
+
+  /* Editorial display heading — Fraunces with soft + opsz axes */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 144, "SOFT" 80, "WONK" 1;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
   }
 
-  /* ── Buttons ── */
-  .btn-orange {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    padding: .75rem 1.75rem;
-    background-color: #F97316; color: #fff;
-    font-weight: 700; font-size: .9rem;
-    border-radius: .75rem;
-    transition: all .2s;
-    white-space: nowrap;
-  }
-  .btn-orange:hover {
-    background-color: #EA580C;
-    box-shadow: 0 6px 16px rgba(249,115,22,.35);
-    transform: translateY(-1px);
-  }
-  .btn-orange:active { transform: translateY(0); }
-
-  .btn-red {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    padding: .75rem 1.75rem;
-    background-color: #EF4444; color: #fff;
-    font-weight: 700; font-size: .9rem;
-    border-radius: .75rem;
-    transition: all .2s;
-  }
-  .btn-red:hover {
-    background-color: #DC2626;
-    box-shadow: 0 6px 16px rgba(239,68,68,.35);
-    transform: translateY(-1px);
+  .display-italic {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
   }
 
-  .btn-ghost {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    padding: .6rem 1.25rem;
-    border: 1.5px solid #E5E7EB; color: #374151;
-    font-weight: 600; font-size: .875rem;
-    border-radius: .75rem;
+  /* Mono kicker — "TARİF Nº 04" gibi etiketler */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .kicker-ember { color: var(--color-ember); }
+
+  /* Ornamental — çift çizgi divider */
+  .rule-double {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    height: 5px;
+  }
+
+  .rule-thin {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Numeral — editorial büyük rakam */
+  .numeral {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--color-ember);
+    font-feature-settings: "lnum";
+  }
+
+  /* Underline link (editorial style) */
+  .link-edit {
+    position: relative;
+    text-decoration: none;
+    background-image: linear-gradient(var(--color-ember), var(--color-ember));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    padding-bottom: 2px;
+  }
+  .link-edit:hover { background-size: 100% 1px; }
+
+  /* Ember CTA — kasıtlı flat, hover'da bottom underline grows */
+  .btn-ember {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.4rem 0.85rem 1.4rem;
+    background-color: var(--color-ink);
+    color: var(--color-paper-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+  .btn-ember:hover {
+    background-color: var(--color-ember);
+    transform: translate3d(0, -1px, 0);
+  }
+  .btn-ember:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-ghost-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.4rem;
     background: transparent;
-    transition: all .2s;
+    color: var(--color-ink);
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 200ms ease;
   }
-  .btn-ghost:hover { border-color: #F97316; color: #F97316; background: #FFF7ED; }
-
-  /* ── Tags / Badges ── */
-  .tag-red {
-    display: inline-flex; align-items: center;
-    padding: .2rem .7rem;
-    background: #FEE2E2; color: #EF4444;
-    font-size: .7rem; font-weight: 800;
-    border-radius: 999px; letter-spacing: .06em; text-transform: uppercase;
-  }
-
-  .tag-orange {
-    display: inline-flex; align-items: center;
-    padding: .2rem .7rem;
-    background: #FFEDD5; color: #EA580C;
-    font-size: .7rem; font-weight: 800;
-    border-radius: 999px; letter-spacing: .06em; text-transform: uppercase;
+  .btn-ghost-edit:hover {
+    border-color: var(--color-ember);
+    color: var(--color-ember);
   }
 
-  .tag-yellow {
-    display: inline-flex; align-items: center; gap: .25rem;
-    padding: .2rem .7rem;
-    background: #FEF3C7; color: #B45309;
-    font-size: .75rem; font-weight: 700;
-    border-radius: 999px;
+  /* Editorial chip — kategori filtreleri */
+  .chip-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.9rem;
+    background: transparent;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-rule);
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+  .chip-edit:hover {
+    background: var(--color-paper-deep);
+    border-color: var(--color-ink-soft);
+  }
+  .chip-edit[data-active="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper-soft);
+    border-color: var(--color-ink);
   }
 
-  .tag-green {
-    display: inline-flex; align-items: center;
-    padding: .2rem .7rem;
-    background: #DCFCE7; color: #16A34A;
-    font-size: .7rem; font-weight: 800;
-    border-radius: 999px; letter-spacing: .06em; text-transform: uppercase;
+  /* Input editorial */
+  .input-edit {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--color-ink);
+    padding: 0.75rem 0;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    color: var(--color-ink);
+    outline: none;
+    transition: border-color 200ms ease;
+  }
+  .input-edit:focus { border-color: var(--color-ember); }
+  .input-edit::placeholder { color: var(--color-ink-muted); font-style: italic; }
+}
+
+/* =========================================================================
+   Grain texture — incelikli kağıt hissi
+   ========================================================================= */
+
+.grain {
+  position: relative;
+}
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.34 0 0 0 0 0.24 0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* =========================================================================
+   Decorative ornaments (Anadolu motif inspiration, soyut)
+   ========================================================================= */
+
+@layer components {
+  .ornament-asterisk::before {
+    content: "✻";
+    display: inline-block;
+    color: var(--color-ember);
+    font-size: 1.4em;
+    line-height: 1;
+    vertical-align: middle;
+    margin-inline: 0.4em;
   }
 
-  /* ── Recipe Card ── */
-  .recipe-card {
-    background: #FFFFFF;
-    border-radius: 1.25rem;
-    overflow: hidden;
-    border: 1px solid #F3F4F6;
-    transition: all .3s cubic-bezier(.4,0,.2,1);
+  .ornament-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--color-rule);
   }
-  .recipe-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 24px 48px rgba(0,0,0,.07);
-    border-color: #FED7AA;
+  .ornament-divider::before,
+  .ornament-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-rule);
   }
+  .ornament-divider > span {
+    color: var(--color-ember);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
 
-  /* ── Stars ── */
-  .star-filled { color: #FBBF24; }
-  .star-empty  { color: #D1D5DB; }
+/* =========================================================================
+   Motion
+   ========================================================================= */
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes word-rise {
+  from { opacity: 0; transform: translate3d(0, 100%, 0) rotate(2deg); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
 }
 
 @layer utilities {
-  .line-clamp-1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reveal {
+    animation: reveal-up 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .reveal-delay-1 { animation-delay: 80ms; }
+  .reveal-delay-2 { animation-delay: 160ms; }
+  .reveal-delay-3 { animation-delay: 240ms; }
+  .reveal-delay-4 { animation-delay: 320ms; }
+  .reveal-delay-5 { animation-delay: 400ms; }
+  .reveal-delay-6 { animation-delay: 480ms; }
+
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .word-mask > span {
+    display: inline-block;
+    animation: word-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -146,37 +353,12 @@
   }
 }
 
-@layer components {
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-  @keyframes shimmer {
-    0%   { background-position: -800px 0; }
-    100% { background-position:  800px 0; }
-  }
-  @keyframes pulse-orange {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,.4); }
-    50%       { box-shadow: 0 0 0 8px rgba(249,115,22,0); }
-  }
-
-  .animate-fadeUp  { animation: fadeUp  .5s ease-out both; }
-  .animate-fadeIn  { animation: fadeIn  .3s ease-in-out; }
-  .animate-shimmer {
-    animation: shimmer 1.6s infinite linear;
-    background: linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);
-    background-size: 800px 100%;
-  }
-  .animate-pulse-orange { animation: pulse-orange 2s infinite; }
-}
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

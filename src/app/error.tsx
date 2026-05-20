@@ -2,71 +2,88 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { cn } from '@/lib/utils'
 
 interface ErrorProps {
   error: Error & { digest?: string }
   reset: () => void
 }
 
-export default function Error({ error, reset }: ErrorProps) {
+export default function ErrorPage({ error, reset }: ErrorProps) {
   useEffect(() => {
     console.error('Error:', error)
   }, [error])
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#FFFFFF' }}>
-      <div className="text-center max-w-md">
-        <div className="text-9xl mb-6 animate-pulse">⚠️</div>
-        <h1 className="text-4xl font-bold text-gray-900 mb-3">
-          Hata Oluştu!
+    <div
+      className="min-h-screen flex items-center justify-center px-6 py-24"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <div className="text-center max-w-xl">
+        <p className="kicker mb-6" style={{ color: 'var(--color-ember)' }}>
+          Mutfakta bir aksaklık · Hata
+        </p>
+        <h1
+          className="display"
+          style={{
+            fontSize: 'clamp(3rem, 10vw, 7rem)',
+            lineHeight: 0.9,
+            fontVariationSettings: '"opsz" 144, "SOFT" 100, "WONK" 1',
+          }}
+        >
+          Tencere <em className="display-italic" style={{ color: 'var(--color-ember)' }}>devrildi</em>
         </h1>
-        <p className="text-lg text-gray-600 mb-4">
-          Üzgünüz, bir şeyler yanlış gitti. Lütfen tekrar deneyin.
+        <p
+          className="mt-8"
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontStyle: 'italic',
+            fontSize: '1.1rem',
+            color: 'var(--color-ink-soft)',
+          }}
+        >
+          Bir şey ters gitti. Tekrar deneyin veya antolojiye geri dönün.
         </p>
 
         {error.message && (
-          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-700 break-all">
+          <div
+            className="mt-8 p-4 text-left"
+            style={{
+              borderLeft: '3px solid var(--color-ember)',
+              backgroundColor: 'var(--color-paper-deep)',
+            }}
+          >
+            <p
+              className="kicker mb-2"
+              style={{ color: 'var(--color-ink-muted)' }}
+            >
+              Hata kaydı
+            </p>
+            <p
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.85rem',
+                color: 'var(--color-ink)',
+                wordBreak: 'break-word',
+              }}
+            >
               {error.message}
             </p>
           </div>
         )}
 
-        <div className="space-y-3">
-          <button
-            onClick={reset}
-            className={cn(
-              'w-full px-6 py-4 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-lg',
-              'transition-all duration-200 shadow-md hover:shadow-lg'
-            )}
-          >
-            🔄 Tekrar Dene
+        <div className="mt-12 flex items-center justify-center gap-4 flex-wrap">
+          <button onClick={reset} className="btn-ember">
+            Tekrar Dene
           </button>
-          <Link
-            href="/recipes"
-            className={cn(
-              'block px-6 py-4 bg-white text-gray-900',
-              'border-2 border-gray-300 font-semibold rounded-lg',
-              'hover:bg-gray-50 transition-all duration-200'
-            )}
-          >
-            Tarifləre Dön
-          </Link>
-          <Link
-            href="/"
-            className={cn(
-              'block px-6 py-4 text-gray-700 font-semibold rounded-lg',
-              'hover:text-brand-600 transition-colors'
-            )}
-          >
-            Ana Sayfaya Dön
-          </Link>
+          <Link href="/recipes" className="btn-ghost-edit">Antoloji</Link>
         </div>
 
         {error.digest && (
-          <p className="mt-8 text-xs text-gray-500">
-            Error ID: {error.digest}
+          <p
+            className="kicker mt-12"
+            style={{ color: 'var(--color-ink-muted)' }}
+          >
+            Iz No: {error.digest}
           </p>
         )}
       </div>

@@ -38,19 +38,5 @@ yarn-error.log*
 Thumbs.db
 .DS_Store
 
-# Python / Django
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-.Python
-backend/db.sqlite3
-backend/media/
-backend/*.egg-info/
-backend/.env
-.env
-venv/
-env/
-
 # Dev logs
 dev.log

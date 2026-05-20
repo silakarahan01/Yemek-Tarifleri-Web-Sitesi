@@ -1,74 +1,68 @@
 /**
- * Root Layout Component
+ * Root Layout — Anadolu Editoryal
  *
- * Server component: metadata, fonts, global styles
- * Client providers'ları wrap et
+ * Tipografi:
+ *  - Fraunces (display, variable, optical)  → başlıklar, editorial numerasyon
+ *  - Newsreader (body, optical sizing)      → metin
+ *  - JetBrains Mono                          → kicker / metadata / sayılar
  */
 
 import React from 'react'
 import type { Metadata } from 'next'
+import { Fraunces, Newsreader, JetBrains_Mono } from 'next/font/google'
 import { Providers } from '@/lib/providers'
 import { Header } from '@/components/organisms/Header/Header'
 import { Footer } from '@/components/organisms/Footer/Footer'
 import './globals.css'
 
-// MSW initialization (development'ta mock API çalışması için)
-if (process.env.NODE_ENV === 'development') {
-  // Client-side'da initialize edilecek
-  // src/lib/providers.tsx'te yapılır
-}
+const fraunces = Fraunces({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-display',
+  display: 'swap',
+  axes: ['SOFT', 'WONK', 'opsz'],
+})
 
-/**
- * Metadata - SEO, Open Graph, vb
- */
+const newsreader = Newsreader({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-body',
+  display: 'swap',
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
+})
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+  weight: ['400', '500'],
+})
+
 export const metadata: Metadata = {
-  title: 'Yemek Tarifleri | En İyi Tarif Sitesi',
-  description: 'Binlerce leziz tarifi keşfet, favorilere ekle ve paylaş.',
-  keywords: ['tarif', 'yemek', 'mutfak', 'resep'],
-  authors: [{ name: 'Yemek Tarifleri Team' }],
-  creator: 'Yemek Tarifleri',
+  title: 'Tarif Küpü — Anadolu Mutfağı Antolojisi',
+  description:
+    'Türk mutfağının klasiklerini editorial bir bakış açısıyla derliyoruz. 23 sabit tarif, ev mutfağı için yazılmış.',
+  keywords: ['türk mutfağı', 'tarif', 'yemek', 'anadolu', 'editorial'],
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
-    url: 'https://yemek-tarifleri.com',
-    siteName: 'Yemek Tarifleri',
-    title: 'Yemek Tarifleri | En İyi Tarif Sitesi',
-    description: 'Binlerce leziz tarifi keşfet, favorilere ekle ve paylaş.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Yemek Tarifleri',
-    description: 'Binlerce leziz tarifi keşfet, favorilere ekle ve paylaş.',
+    siteName: 'Tarif Küpü',
+    title: 'Tarif Küpü — Anadolu Mutfağı Antolojisi',
+    description:
+      'Türk mutfağının klasiklerini editorial bir bakış açısıyla derliyoruz.',
   },
 }
 
-interface RootLayoutProps {
-  children: React.ReactNode
-}
-
-/**
- * Root layout component
- * Tüm pages bu layout'u kullanır
- */
-export default function RootLayout({ children }: RootLayoutProps) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" suppressHydrationWarning style={{ colorScheme: 'light' }}>
-      <head>
-        <link rel="preconnect" href={process.env.NEXT_PUBLIC_API_URL || ''} />
-        <link rel="preload" as="font" href="/fonts/inter-var.woff2" type="font/woff2" />
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        {/* Dark class ve localStorage temizle — tek tema */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.remove('dark');try{localStorage.removeItem('theme')}catch(e){}` }} />
-      </head>
-
-      <body className="flex flex-col min-h-screen" style={{ backgroundColor: '#FFFFFF', color: '#1F2937', colorScheme: 'light' }}>
-        {/* Client-side providers */}
+    <html
+      lang="tr"
+      className={`${fraunces.variable} ${newsreader.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="grain min-h-screen flex flex-col">
         <Providers>
           <Header />
-          <main className="flex-1">
-            {children}
-          </main>
+          <main className="flex-1">{children}</main>
           <Footer />
         </Providers>
       </body>

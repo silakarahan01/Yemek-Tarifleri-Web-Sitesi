@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Button, btnClass } from '@/components/atoms/Button'
 import { useTrendingRecipesQuery } from '@/services/query/recipe.queries'
 import { RecipeCard } from '@/components/molecules/RecipeCard/RecipeCard'
 import { RecipeCardSkeleton } from '@/components/molecules/RecipeCard/RecipeCardSkeleton'
@@ -11,127 +11,172 @@ import { RecipeCardSkeleton } from '@/components/molecules/RecipeCard/RecipeCard
 export default function HomePage() {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
-  const { data: trending, isLoading: trendingLoading } = useTrendingRecipesQuery()
+  const { data: trending, isLoading } = useTrendingRecipesQuery()
 
-  const handleSearch = (e: { preventDefault: () => void }) => {
+  const onSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
       router.push(`/recipes?search=${encodeURIComponent(searchQuery)}`)
     }
   }
 
-  const features = [
-    { icon: '🎯', title: 'Kolay Tarifler', description: 'Başlangıçtan ileri seviyeye kadar özel olarak seçilmiş tarifler' },
-    { icon: '⭐', title: 'Lezzetli Seçimler', description: 'Topluluk tarafından onaylı, en popüler ve eğlenceli tarifler' },
-    { icon: '❤️', title: 'Favorilere Ekle', description: 'Sevdiğin tarifleri kaydet ve istediğin zaman eriş' },
-  ]
-
   return (
-    <main className="min-h-screen" style={{ backgroundColor: '#FFFFFF' }}>
-      {/* Hero Section */}
-      <section style={{ backgroundColor: '#f97316' }} className="relative overflow-hidden text-white py-20 md:py-32">
-        <div className="container relative z-10">
-          <div className="max-w-3xl mx-auto text-center space-y-8">
-            <div className="space-y-4">
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                Binlerce Türk Tarifi Keşfet
-              </h1>
-              <p className="text-xl md:text-2xl font-light" style={{ opacity: 0.9 }}>
-                Lezzetli, kolay ve sağlıklı mutfak yolculuğuna başla
-              </p>
-            </div>
+    <div className="relative" style={{ backgroundColor: 'var(--color-paper)' }}>
+      {/* ============================================================ */}
+      {/* HERO — editorial cover                                       */}
+      {/* ============================================================ */}
+      <section className="container-edit pt-10 md:pt-16 pb-20 md:pb-28">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
+          {/* Sol: tipografi */}
+          <div className="lg:col-span-7 reveal">
+            <h1
+              className="display"
+              style={{
+                fontSize: 'clamp(2.8rem, 8vw, 6.5rem)',
+                lineHeight: 1.02,
+                fontVariationSettings: '"opsz" 144, "SOFT" 100, "WONK" 1',
+              }}
+            >
+              Anadolu mutfağının{' '}
+              <em
+                className="display-italic"
+                style={{ color: 'var(--color-ember)' }}
+              >
+                yirmi üç klasiği
+              </em>
+              .
+            </h1>
 
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="mt-8 max-w-2xl mx-auto">
-              <div className="flex gap-2">
+            <p
+              className="mt-8 max-w-xl reveal reveal-delay-2"
+              style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: '1.15rem',
+                lineHeight: 1.55,
+                color: 'var(--color-ink-soft)',
+              }}
+            >
+              Menemen&apos;den baklavaya, kuzu tandırdan cacığa — ev mutfağı
+              için derlenmiş bir antoloji.
+            </p>
+
+            {/* Arama */}
+            <form
+              onSubmit={onSearch}
+              className="mt-10 max-w-lg reveal reveal-delay-3 flex items-end gap-4"
+            >
+              <div className="flex-1">
+                <label
+                  htmlFor="hero-search"
+                  className="kicker block mb-2"
+                  style={{ color: 'var(--color-ink-muted)' }}
+                >
+                  Bir Tarif Ara
+                </label>
                 <input
+                  id="hero-search"
                   type="text"
-                  placeholder="Tarif ara... (örn: Menemen, Çorba, Tatlı)"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="flex-1 px-6 py-4 rounded-lg bg-white text-gray-900 placeholder-gray-500"
+                  placeholder="Menemen, mantı, baklava…"
+                  className="input-edit"
                 />
-                <Button type="submit" className="px-8 py-4 text-base">
-                  Ara
-                </Button>
               </div>
+              <button type="submit" className="btn-ember">
+                Ara
+                <span aria-hidden="true">→</span>
+              </button>
             </form>
-
-            {/* CTA */}
-            <Link href="/recipes" className={btnClass}>
-              Tüm Tarifleri Gözle →
-            </Link>
           </div>
-        </div>
-      </section>
 
-      {/* Features Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
-        <div className="container">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gray-900">
-            Neden TarifKüpü?
-          </h2>
-          <p className="text-center text-gray-600 mb-16 max-w-2xl mx-auto">
-            En iyi tarif deneyimini yaşamak için tasarlandı
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div key={index} className="bg-white rounded-xl shadow-sm p-8 text-center space-y-4">
-                <div className="text-5xl">{feature.icon}</div>
-                <h3 className="text-xl font-bold text-gray-900">{feature.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{feature.description}</p>
+          {/* Sağ: kapak görseli — antolojiye link */}
+          <div className="lg:col-span-5 reveal reveal-delay-2 relative">
+            <Link
+              href="/recipes"
+              className="block group"
+              aria-label="Antolojiye git"
+            >
+              <div className="relative aspect-[3/4] overflow-hidden">
+                <Image
+                  src="/recipes/anasayfa.png"
+                  alt="Anadolu mutfağı antolojisi"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  onError={(e) => {
+                    const img = e.target as HTMLImageElement
+                    if (!img.src.endsWith('/recipes/placeholder.svg')) {
+                      img.src = '/recipes/placeholder.svg'
+                    }
+                  }}
+                />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Trending Section */}
-      <section className="py-16 md:py-24">
-        <div className="container space-y-12">
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">🔥 Popüler Tarifler</h2>
-            <p className="text-gray-600">Şu anda herkese favori olan tarifler</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {trendingLoading
-              ? Array.from({ length: 4 }).map((_, i) => <RecipeCardSkeleton key={i} />)
-              : (trending ?? []).slice(0, 4).map((recipe) => (
-                  <RecipeCard key={recipe.id} recipe={recipe} />
-                ))}
-          </div>
-
-          <div className="text-center pt-8">
-            <Link href="/recipes" className={btnClass}>
-              Hemen Keşfet
+              {/* Caption — sade */}
+              <div
+                className="mt-4 pl-4"
+                style={{ borderLeft: '2px solid var(--color-ember)' }}
+              >
+                <p className="kicker mb-1" style={{ color: 'var(--color-ember)' }}>
+                  Kapak
+                </p>
+                <p
+                  className="display-italic"
+                  style={{
+                    fontSize: '1.25rem',
+                    color: 'var(--color-ink)',
+                    lineHeight: 1.2,
+                    transition: 'color 200ms ease',
+                  }}
+                >
+                  Antolojiye Geç →
+                </p>
+              </div>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Newsletter Section */}
-      <section className="py-16 md:py-24 border-t border-gray-200">
-        <div className="container max-w-2xl text-center space-y-8">
-          <h2 className="text-3xl font-bold text-gray-900">Harika Tarifler Hiç Kaçırma</h2>
-          <p className="text-gray-600">En yeni ve en popüler tarifler doğrudan sana gelsin</p>
-          <div className="flex justify-center gap-4">
-            {[
-              { icon: '𝕏', label: 'Twitter' },
-              { icon: '📷', label: 'Instagram' },
-              { icon: 'ƒ', label: 'Facebook' },
-            ].map((social, index) => (
-              <a
-                key={index}
-                href="#"
-                className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-xl font-bold text-orange-600 hover:bg-gray-50 border border-gray-300"
-              >
-                {social.icon}
-              </a>
-            ))}
-          </div>
+      {/* ============================================================ */}
+      {/* THIS WEEK — trending grid                                    */}
+      {/* ============================================================ */}
+      <section className="container-edit pt-16 pb-20" style={{ borderTop: '1px solid var(--color-rule)' }}>
+        <div className="flex items-end justify-between mb-12">
+          <h2
+            className="display"
+            style={{
+              fontSize: 'clamp(2rem, 4.5vw, 3.4rem)',
+              lineHeight: 1,
+              fontVariationSettings: '"opsz" 144, "SOFT" 80, "WONK" 1',
+            }}
+          >
+            Öne Çıkanlar
+          </h2>
+          <Link href="/recipes" className="hidden md:inline-block kicker link-edit">
+            Tümünü Gör →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
+          {isLoading
+            ? Array.from({ length: 4 }).map((_, i) => <RecipeCardSkeleton key={i} />)
+            : (trending ?? []).slice(0, 4).map((r, i) => (
+                <div
+                  key={r.id}
+                  className="reveal"
+                  style={{ animationDelay: `${i * 80}ms` }}
+                >
+                  <RecipeCard recipe={r} index={i} />
+                </div>
+              ))}
+        </div>
+
+        <div className="mt-12 md:hidden text-center">
+          <Link href="/recipes" className="kicker link-edit">
+            Tüm Antolojiyi Gör →
+          </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

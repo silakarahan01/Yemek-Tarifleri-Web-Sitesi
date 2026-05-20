@@ -1,189 +1,281 @@
-/**
- * Recipes Listing Page
- *
- * Displays all recipes with pagination and favoriting
- */
-
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useRecipesQuery } from '@/services/query/recipe.queries'
 import { RecipeCard } from '@/components/molecules/RecipeCard/RecipeCard'
 import { RecipeCardSkeleton } from '@/components/molecules/RecipeCard/RecipeCardSkeleton'
-import { useFavorites } from '@/hooks/useFavorites'
 import { RecipeCategory } from '@/types/recipe.types'
-import { cn } from '@/lib/utils'
-import { Button, btnClass } from '@/components/atoms/Button'
 
-const categoryLabels: Record<RecipeCategory, string> = {
-  breakfast: 'Kahvaltı',
-  lunch: 'Öğle Yemeği',
-  dinner: 'Akşam Yemeği',
-  dessert: 'Tatlı',
-  snack: 'Ara Sıcak',
-  beverage: 'İçecek',
-  vegetarian: 'Vejetaryen',
-  vegan: 'Vegan',
-  'gluten-free': 'Glutensiz',
-}
+const CATEGORIES: { value: RecipeCategory | 'all'; label: string }[] = [
+  { value: 'all', label: 'Tümü' },
+  { value: 'breakfast', label: 'Kahvaltı' },
+  { value: 'soup', label: 'Çorba' },
+  { value: 'lunch', label: 'Öğle' },
+  { value: 'dinner', label: 'Ana Yemek' },
+  { value: 'salad', label: 'Salata' },
+  { value: 'snack', label: 'Ara Sıcak' },
+  { value: 'dessert', label: 'Tatlı' },
+]
 
-const mainCategories: RecipeCategory[] = ['breakfast', 'lunch', 'dinner', 'dessert', 'snack']
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'En Yeni' },
+  { value: 'rating', label: 'Puana Göre' },
+  { value: 'popular', label: 'Popüler' },
+] as const
 
-export default function RecipesPage() {
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | null>(null)
+const PAGE_SIZE = 9
+
+function RecipesPageInner() {
+  const params = useSearchParams()
+  const urlCategory = params.get('category') as RecipeCategory | null
+  const urlSearch = params.get('search') ?? ''
+
+  const [search, setSearch] = useState(urlSearch)
+  const [activeCategory, setActiveCategory] = useState<RecipeCategory | 'all'>(
+    urlCategory ?? 'all'
+  )
   const [sortBy, setSortBy] = useState<'newest' | 'rating' | 'popular'>('newest')
+  const [page, setPage] = useState(1)
 
-  // TanStack Query ile tarifleri çek
-  const { data, isLoading, error } = useRecipesQuery({
+  useEffect(() => {
+    if (urlSearch !== search) setSearch(urlSearch)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlSearch])
+
+  useEffect(() => {
+    if (urlCategory && urlCategory !== activeCategory) setActiveCategory(urlCategory)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlCategory])
+
+  // Filtre değiştiğinde sayfa 1'e dön
+  useEffect(() => {
+    setPage(1)
+  }, [search, activeCategory, sortBy])
+
+  const { data, isLoading } = useRecipesQuery({
     page,
-    pageSize: 20,
+    pageSize: PAGE_SIZE,
     search: search || undefined,
-    categories: selectedCategory ? [selectedCategory] : undefined,
+    categories: activeCategory !== 'all' ? [activeCategory] : undefined,
     sortBy,
   })
 
-  // Favorites hook
-  const { isFavorite, toggleFavorite } = useFavorites()
+  const recipes = data?.items ?? []
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
-  const recipes = data?.items || []
-  const hasMore = data?.hasMore || false
-  const total = data?.total || 0
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    setPage(1)
+  const goToPage = (n: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, n))
+    setPage(clamped)
+    // Sayfanın üstüne dön
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <div className="container py-12">
-        {/* Header */}
-        <div className="mb-12">
-          <h1 className="text-4xl font-bold mb-2 text-gray-900">Tarif Koleksiyonu</h1>
-          <p className="text-gray-600 mb-6">
-            {total} leziz tarifi keşfet ve hazırla
-          </p>
+    <div className="relative" style={{ backgroundColor: 'var(--color-paper)' }}>
+      {/* Hero başlık */}
+      <section className="container-edit pt-12 md:pt-16 pb-10 flex items-end justify-between gap-6">
+        <h1
+          className="display"
+          style={{
+            fontSize: 'clamp(2.5rem, 7vw, 5.5rem)',
+            lineHeight: 1,
+            fontVariationSettings: '"opsz" 144, "SOFT" 100, "WONK" 1',
+          }}
+        >
+          Antoloji
+        </h1>
+        <p className="kicker pb-3" style={{ color: 'var(--color-ink-muted)' }}>
+          {total} tarif
+        </p>
+      </section>
 
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="flex gap-3 mb-8">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tarif ara..."
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-            <Button type="submit">Ara</Button>
-          </form>
+      <hr className="rule-thin container-edit" />
 
-          {/* Category Filter Chips */}
-          <div className="mb-8">
-            <p className="text-sm font-semibold text-gray-700 mb-3">Kategoriler</p>
-            <div className="flex flex-wrap gap-2">
+      {/* Filtre stripi */}
+      <section className="container-edit py-8 sticky top-0 z-10" style={{ backgroundColor: 'var(--color-paper)' }}>
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="kicker mr-2"
+              style={{ color: 'var(--color-ink-muted)' }}
+            >
+              Sıra:
+            </span>
+            {CATEGORIES.map((c) => (
               <button
-                onClick={() => { setSelectedCategory(null); setPage(1) }}
-                className={cn(btnClass, 'rounded-full px-4 py-2 text-sm', selectedCategory !== null && 'bg-gray-100 hover:bg-gray-200 text-gray-700 shadow-none')}
+                key={c.value}
+                onClick={() => setActiveCategory(c.value)}
+                data-active={activeCategory === c.value}
+                className="chip-edit"
               >
-                Tüm Kategoriler
+                {c.label}
               </button>
-              {mainCategories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => { setSelectedCategory(category); setPage(1) }}
-                  className={cn(btnClass, 'rounded-full px-4 py-2 text-sm', selectedCategory !== category && 'bg-gray-100 hover:bg-gray-200 text-gray-700 shadow-none')}
-                >
-                  {categoryLabels[category]}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2">
-            <label htmlFor="sort" className="text-sm font-semibold text-gray-700">
-              Sıralama:
-            </label>
+          <div className="flex items-center gap-6">
+            {/* Arama */}
+            <div className="flex items-center gap-2 min-w-[200px]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--color-ink-muted)' }}>
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Bir tarif ara…"
+                className="bg-transparent border-0 outline-none flex-1"
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontStyle: 'italic',
+                  fontSize: '0.95rem',
+                  color: 'var(--color-ink)',
+                  borderBottom: '1px solid var(--color-rule)',
+                  paddingBottom: '0.3rem',
+                }}
+              />
+            </div>
+
             <select
-              id="sort"
               value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as 'newest' | 'rating' | 'popular')
-                setPage(1)
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="kicker bg-transparent outline-none cursor-pointer"
+              style={{
+                color: 'var(--color-ink)',
+                borderBottom: '1px solid var(--color-rule)',
+                paddingBottom: '0.3rem',
+                fontFamily: 'var(--font-mono)',
               }}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
             >
-              <option value="newest">En Yeni</option>
-              <option value="rating">En Yüksek Rating</option>
-              <option value="popular">En Popüler</option>
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>
+      </section>
 
-        {/* Error State */}
-        {error && (
-          <div className="bg-red-100 text-red-800 p-4 rounded-lg mb-8">
-            <p className="font-semibold">Hata oluştu</p>
-            <p className="text-sm">{error instanceof Error ? error.message : 'Bilinmeyen hata'}</p>
+      <hr className="rule-thin container-edit" />
+
+      {/* Grid */}
+      <section className="container-edit py-12">
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
+            {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+              <RecipeCardSkeleton key={i} />
+            ))}
           </div>
-        )}
-
-        {/* Recipe Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {isLoading
-            ? // Skeleton loading state
-              Array.from({ length: 6 }).map((_, i) => <RecipeCardSkeleton key={i} />)
-            : // Recipe cards
-              recipes.map((recipe) => (
-                <RecipeCard
-                  key={recipe.id}
-                  recipe={recipe}
-                  isFavorite={isFavorite(recipe.id)}
-                  onFavoriteClick={() => toggleFavorite(recipe.id)}
-                />
-              ))}
-        </div>
-
-        {/* Empty State */}
-        {!isLoading && recipes.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-600 text-lg mb-4">
-              {search ? 'Aramanızla eşleşen tarif bulunamadı' : 'Henüz tarif yok'}
+        ) : recipes.length === 0 ? (
+          <div className="py-24 text-center">
+            <p
+              className="display-italic"
+              style={{
+                fontSize: '2rem',
+                color: 'var(--color-ink-muted)',
+              }}
+            >
+              Bu kriterlere uyan bir tarif bulunamadı.
             </p>
-            {search && (
-              <button
-                onClick={() => setSearch('')}
-                className="text-brand-500 hover:text-brand-600 font-medium"
+            <button
+              onClick={() => {
+                setSearch('')
+                setActiveCategory('all')
+              }}
+              className="kicker link-edit mt-6 inline-block"
+            >
+              Filtreleri temizle →
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
+            {recipes.map((r, i) => (
+              <div
+                key={r.id}
+                className="reveal"
+                style={{ animationDelay: `${Math.min(i * 50, 400)}ms` }}
               >
-                Aramayı temizle
-              </button>
-            )}
+                <RecipeCard recipe={r} index={(page - 1) * PAGE_SIZE + i} />
+              </div>
+            ))}
           </div>
         )}
+      </section>
 
-        {/* Pagination */}
-        {!isLoading && recipes.length > 0 && (
-          <div className="flex items-center justify-between pt-8 border-t border-gray-200">
-            <Button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
+      {/* Pagination */}
+      {!isLoading && recipes.length > 0 && totalPages > 1 && (
+        <section className="container-edit pb-24">
+          <hr className="rule-thin mb-10" />
+          <nav
+            className="flex items-center justify-between gap-4 flex-wrap"
+            aria-label="Sayfalar"
+          >
+            <button
+              onClick={() => goToPage(page - 1)}
+              disabled={page === 1}
+              className="kicker link-edit disabled:opacity-30 disabled:no-underline disabled:cursor-not-allowed"
+              style={{ color: 'var(--color-ink)' }}
+            >
               ← Önceki
-            </Button>
+            </button>
 
-            <div className="flex items-center space-x-2">
-              <span className="text-gray-600">Sayfa</span>
-              <span className="font-bold text-gray-900">{page}</span>
-              <span className="text-gray-600">/</span>
-              <span className="font-bold text-gray-900">
-                {Math.ceil(total / 20)}
-              </span>
+            <div className="flex items-center gap-2 md:gap-3">
+              {Array.from({ length: totalPages }).map((_, i) => {
+                const n = i + 1
+                const isActive = n === page
+                return (
+                  <button
+                    key={n}
+                    onClick={() => goToPage(n)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="numeral transition-colors"
+                    style={{
+                      fontSize: '1.6rem',
+                      lineHeight: 1,
+                      padding: '0.5rem 0.85rem',
+                      color: isActive ? 'var(--color-paper-soft)' : 'var(--color-ink-muted)',
+                      backgroundColor: isActive ? 'var(--color-ink)' : 'transparent',
+                      fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 0',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {String(n).padStart(2, '0')}
+                  </button>
+                )
+              })}
             </div>
 
-            <Button onClick={() => setPage((p) => p + 1)} disabled={!hasMore}>
+            <button
+              onClick={() => goToPage(page + 1)}
+              disabled={page === totalPages}
+              className="kicker link-edit disabled:opacity-30 disabled:no-underline disabled:cursor-not-allowed"
+              style={{ color: 'var(--color-ink)' }}
+            >
               Sonraki →
-            </Button>
-          </div>
-        )}
-      </div>
-    </main>
+            </button>
+          </nav>
+        </section>
+      )}
+    </div>
+  )
+}
+
+export default function RecipesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container-edit py-20">
+          <div className="kicker">Yükleniyor…</div>
+        </div>
+      }
+    >
+      <RecipesPageInner />
+    </Suspense>
   )
 }

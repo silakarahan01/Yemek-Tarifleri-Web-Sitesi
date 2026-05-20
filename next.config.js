@@ -9,33 +9,16 @@ const nextConfig = {
   // React strict mode'u enable et
   reactStrictMode: true,
 
-  // Image optimization
+  // Image optimization — proje statik resimler kullanıyor (/public/recipes/...)
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.example.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.cloudinary.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.unsplash.com',
-      },
-    ],
-    // Image optimization settings
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Geliştirme'de caching disable et
     minimumCacheTTL: 60,
   },
 
   // Environment variables
   env: {
     NEXT_PUBLIC_APP_NAME: 'Yemek Tarifleri',
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api',
   },
 
   // Headers (security, CORS, vb)
