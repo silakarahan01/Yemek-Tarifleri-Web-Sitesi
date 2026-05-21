@@ -13,19 +13,8 @@ export default function MukaddimePage() {
       className="relative pb-24"
       style={{ backgroundColor: 'var(--color-paper)' }}
     >
-      {/* Üst geri linki */}
-      <div className="container-edit py-6">
-        <Link
-          href="/"
-          className="kicker link-edit"
-          style={{ color: 'var(--color-ink-muted)' }}
-        >
-          ← Anasayfa
-        </Link>
-      </div>
-
       {/* Başlık bloku */}
-      <header className="container-edit pt-8 md:pt-16 pb-12 reveal">
+      <header className="container-edit pt-12 md:pt-20 pb-12 reveal">
         <p
           className="kicker mb-6"
           style={{ color: 'var(--color-ember)' }}
